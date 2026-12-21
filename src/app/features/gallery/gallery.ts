@@ -14,6 +14,7 @@ import { GalleryService } from '../../core/services/gallery.service';
 import { environment } from '../../../environments/environment';
 import { PaginationComponent } from '../../shared/ui/pagination/pagination';
 import { lockBodyScroll, unlockBodyScroll } from '../../core/ui/body-scroll-lock';
+import { resolveMediaUrl } from '../../core/http/media-url';
 
 type GalleryState = 'loading' | 'ready' | 'empty' | 'error';
 
@@ -30,6 +31,7 @@ export class GalleryComponent implements OnInit {
   private readonly galleryService = inject(GalleryService);
 
   protected readonly galleryImagePath = environment.galleryImagePath;
+  protected readonly resolveImage = resolveMediaUrl;
 
   protected readonly images = signal<readonly GalleryImage[]>([]);
   protected readonly status = signal<GalleryState>('loading');

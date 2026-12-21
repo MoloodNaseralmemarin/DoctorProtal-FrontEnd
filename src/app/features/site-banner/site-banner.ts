@@ -10,6 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { BannerService } from '../../core/services/banner.service';
 import { environment } from '../../../environments/environment';
+import { resolveMediaUrl } from '../../core/http/media-url';
 
 type BannerState = 'loading' | 'ready' | 'empty' | 'error';
 
@@ -23,7 +24,6 @@ export class SiteBannerComponent implements OnInit {
   private readonly bannerService = inject(BannerService);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly pathImageSiteBanner = environment.siteBannerImagePath;
   protected readonly state = signal<BannerState>('loading');
   protected readonly bannerUrl = signal<string | null>(null);
   protected readonly imageLoaded = signal(false);
@@ -45,7 +45,7 @@ export class SiteBannerComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (banner) => {
-          const url = banner?.imageUrl?.trim() ?? '';
+          const url = resolveMediaUrl(banner?.imageUrl, environment.siteBannerImagePath);
 
           this.bannerUrl.set(url || null);
           this.state.set(url ? 'ready' : 'empty');

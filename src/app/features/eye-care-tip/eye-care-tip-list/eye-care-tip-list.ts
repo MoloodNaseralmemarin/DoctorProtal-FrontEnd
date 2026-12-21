@@ -14,6 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EyeCareTip } from '../../../core/models/eye-care-tip.model';
 import { EyeCareTipService } from '../../../core/services/eye-care-tip.service';
 import { environment } from '../../../../environments/environment';
+import { resolveMediaUrl } from '../../../core/http/media-url';
 import { PaginationComponent } from '../../../shared/ui/pagination/pagination';
 
 type ListState = 'loading' | 'ready' | 'empty' | 'error';
@@ -32,6 +33,7 @@ export class EyeCareTipListComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly eyeCareImagePath = environment.eyeCareImagePath;
+  protected readonly resolveImage = resolveMediaUrl;
 
   protected readonly tips = signal<readonly EyeCareTip[]>([]);
   protected readonly status = signal<ListState>('loading');

@@ -28,7 +28,7 @@
               >
                 @if (doctor.imageUrl) {
                   <img
-                    [src]="doctorImagePath + doctor.imageUrl"
+                    [src]="resolveImage(doctor.imageUrl, doctorImagePath)"
                     [alt]="doctor.fullName"
                     class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
                   />

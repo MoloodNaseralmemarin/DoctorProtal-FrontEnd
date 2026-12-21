@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DoctorProfile } from '../../core/models/doctor-profile.model';
 import { DoctorProfileService } from '../../core/services/doctor-profile.service';
 import { environment } from '../../../environments/environment';
+import { resolveMediaUrl } from '../../core/http/media-url';
 import { RichTextPipe } from '../../shared/pipes/rich-text.pipe';
 
 /**
@@ -31,6 +32,7 @@ export class DoctorProfileComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly doctorImagePath = environment.doctorImagePath;
+  protected readonly resolveImage = resolveMediaUrl;
   protected readonly doctor = signal<DoctorProfile>(DEFAULT_PROFILE);
 
   ngOnInit(): void {

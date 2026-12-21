@@ -53,7 +53,7 @@
       >
         @if (bannerUrl(); as url) {
           <img
-            [src]="pathImageSiteBanner + url"
+            [src]="url"
             [alt]="fallbackHeading"
             class="w-full h-auto object-cover aspect-video md:aspect-21/9 lg:aspect-21/7 block"
             (load)="onImageLoad()"

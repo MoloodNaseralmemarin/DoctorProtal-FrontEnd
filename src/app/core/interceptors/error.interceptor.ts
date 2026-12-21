@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 
 import { AuthService } from '../auth/auth.service';
+import { environment } from '../../../environments/environment';
 
 /**
  * Normalises session expiry: when the API answers 401 the stored token is
@@ -22,7 +23,7 @@ export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: unknown) => {
       const isUnauthorized = error instanceof HttpErrorResponse && error.status === 401;
-      const isLoginRequest = req.url.endsWith('/Auth');
+      const isLoginRequest = req.url === `${environment.apiUrl}/login`;
 
       if (isUnauthorized && !isLoginRequest) {
         authService.logout();

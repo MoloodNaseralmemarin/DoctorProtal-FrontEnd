@@ -5,6 +5,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { BannerService } from '../../../core/services/banner.service';
 import { SiteBannerDto } from '../../../core/models/site-banner.model';
 import { environment } from '../../../../environments/environment';
+import { resolveMediaUrl } from '../../../core/http/media-url';
 import { apiErrorMessage } from '../../../core/http/api-error';
 
 /** Replaces the home-page banner image. */
@@ -20,6 +21,7 @@ export class AdminBannerUploadComponent implements OnInit {
   private readonly toast = inject(ToastService);
 
   protected readonly bannerImagePath = environment.siteBannerImagePath;
+  protected readonly resolveImage = resolveMediaUrl;
 
   protected readonly currentBanner = signal<SiteBannerDto | null>(null);
   protected readonly selectedFile = signal<File | null>(null);
