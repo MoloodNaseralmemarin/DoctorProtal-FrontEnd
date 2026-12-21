@@ -1,59 +1,43 @@
-# DocPortal
+# Doctor Portal — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.4.
+Angular 21 single-page application for the ophthalmology clinic website and
+its admin panel. The API is a separate .NET 10 project under `BackEnd/`.
 
-## Development server
+## Prerequisites
 
-To start a local development server, run:
+- Node.js 22+ and npm
+- The backend API running locally (default `https://localhost:7028/api`, see
+  `src/environments/environment.ts`)
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Development
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open `http://localhost:4200/`. The public site is available at `/`; the admin
+panel lives under `/admin-panel` and requires an Admin account created through
+the API.
+
+Environment files:
+
+- `src/environments/environment.ts` — local development
+- `src/environments/environment.prod.ts` — production builds
+
+## Tests and production build
 
 ```bash
-ng generate --help
+npm test -- --watch=false
+npm run build -- --configuration production
 ```
 
-## Building
+The production build enables SSR/prerendering and outputs to `dist/DoctorProtal`.
 
-To build the project run:
+## Project layout
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `src/app/features` — public pages and admin screens
+- `src/app/core` — models, HTTP interceptors, API services and shared helpers
+- `src/app/layout` — header, footer, sidebar and admin shell
+- `src/app/shared` — reusable UI pieces
+- `public` — static files copied as-is

@@ -18,6 +18,18 @@ body {
 /* Anchor navigation -------------------------------------------------------- */
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+button:not(:disabled),
+[role='button'] {
+  cursor: pointer;
+}
+
+/* Visible keyboard focus for controls that do not define their own ring. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
 }
 
 /*
@@ -32,6 +44,15 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -135,12 +156,6 @@ html {
 
 .rich-text-content figure {
   margin: 1.25em 0;
-}
-
-.rich-text-content img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 0.75rem;
 }
 
 .rich-text-content img {

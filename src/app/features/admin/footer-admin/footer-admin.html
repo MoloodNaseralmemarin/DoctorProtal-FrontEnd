@@ -1,0 +1,808 @@
+<div class="max-w-6xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">
+
+  <!-- Header Section -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+    <div>
+      <div class="flex items-center gap-4 mb-3">
+        <div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center shadow-inner">
+          <i class="fas fa-shoe-prints text-emerald-600 text-xl" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">مدیریت فوتر سایت</h2>
+      </div>
+      <p class="text-slate-500 font-medium italic mr-16">
+        اطلاعات تماس، خطوط آدرس، خدمات، شبکه‌های اجتماعی و لینک‌های پایین صفحه را مدیریت کنید
+      </p>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading()" class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm px-8 py-16 text-center text-slate-400">
+    <i class="fas fa-circle-notch fa-spin text-xl mb-3 block" aria-hidden="true"></i>
+    <span class="text-xs font-bold">در حال دریافت اطلاعات فوتر...</span>
+  </div>
+
+  <!-- Load error -->
+  <div *ngIf="!isLoading() && loadError()" class="bg-red-50 border border-red-100 rounded-3xl px-6 py-8 text-center space-y-4">
+    <p class="text-sm font-bold text-red-700">{{ loadError() }}</p>
+    <button
+      type="button"
+      (click)="load()"
+      class="px-6 py-3 rounded-2xl bg-white border border-red-100 text-red-600 text-xs font-bold hover:bg-red-100 transition-all active:scale-95"
+    >
+      <i class="fas fa-rotate-right ml-1" aria-hidden="true"></i>
+      تلاش دوباره
+    </button>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!isLoading() && !loadError()">
+
+    <!-- Tabs -->
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-2 mb-8 overflow-x-auto">
+      <div class="flex items-center gap-1 min-w-max" role="tablist" aria-label="بخش‌های فوتر">
+        <button
+          *ngFor="let tab of tabs"
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeTab() === tab.id"
+          (click)="selectTab(tab.id)"
+          [class]="activeTab() === tab.id ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'"
+          class="px-4 sm:px-5 py-3 rounded-2xl text-xs font-bold transition-all active:scale-95 flex items-center gap-2"
+        >
+          <i [class]="tab.icon" aria-hidden="true"></i>
+          {{ tab.label }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ============ Main tab ============ -->
+    <div *ngIf="activeTab() === 'main'" class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+      <div class="p-6 sm:p-10 space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-xl font-black text-slate-800">
+              {{ footer() ? 'اطلاعات اصلی فوتر' : 'ایجاد فوتر' }}
+            </h3>
+            <p class="text-xs font-medium text-slate-400 mt-1">
+              {{ footer() ? 'تغییرات این بخش پس از ذخیره روی سایت اعمال می‌شود' : 'هنوز فوتری ثبت نشده است؛ اطلاعات اولیه را وارد کنید' }}
+            </p>
+          </div>
+          <span
+            *ngIf="footer()"
+            [class]="footer()!.isPublished ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'"
+            class="self-start sm:self-auto text-xs font-bold px-4 py-2 rounded-full"
+          >
+            {{ footer()!.isPublished ? 'منتشر شده در سایت' : 'منتشر نشده' }}
+          </span>
+        </div>
+
+        <!-- Logo -->
+        <div *ngIf="footer()" class="space-y-3">
+          <span class="text-sm font-bold text-slate-700 mr-2 block">لوگوی فوتر</span>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+            <div class="w-32 h-32 shrink-0 rounded-2xl overflow-hidden border border-slate-100 bg-slate-50 flex items-center justify-center">
+              <img
+                *ngIf="logoUrl()"
+                [src]="logoUrl()"
+                alt="پیش‌نمایش لوگوی فوتر"
+                class="w-full h-full object-contain p-2"
+              />
+              <i *ngIf="!logoUrl()" class="fas fa-image text-3xl text-slate-300" aria-hidden="true"></i>
+            </div>
+            <div class="space-y-3">
+              <label
+                for="footer-logo"
+                class="inline-flex items-center gap-2 cursor-pointer px-5 py-3 rounded-2xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition-all"
+                [class.opacity-50]="isUploadingLogo()"
+                [class.pointer-events-none]="isUploadingLogo()"
+              >
+                <i class="fas" [class.fa-upload]="!isUploadingLogo()" [class.fa-circle-notch]="isUploadingLogo()" [class.fa-spin]="isUploadingLogo()" aria-hidden="true"></i>
+                {{ isUploadingLogo() ? 'در حال بارگذاری...' : 'انتخاب و بارگذاری لوگو' }}
+                <input
+                  id="footer-logo"
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  class="sr-only"
+                  [disabled]="isUploadingLogo()"
+                  (change)="onLogoSelected($event, $any($event.target))"
+                />
+              </label>
+              <p class="text-xs font-medium text-slate-400 leading-6">
+                فرمت‌های مجاز: JPG، PNG، GIF و WEBP — حداکثر حجم ۵ مگابایت.
+                <span *ngIf="selectedLogoName()" class="block text-slate-500 font-bold">{{ selectedLogoName() }}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <form (ngSubmit)="saveMain()" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="footer-address-title" class="text-sm font-bold text-slate-700 mr-2">عنوان آدرس <span class="text-red-400">*</span></label>
+              <input
+                id="footer-address-title"
+                name="addressTitle"
+                type="text"
+                [(ngModel)]="model.addressTitle"
+                maxlength="200"
+                placeholder="مثلا: آدرس مطب"
+                class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-slate-700 font-bold focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+              />
+            </div>
+
+            <div class="space-y-2">
+              <label for="footer-email" class="text-sm font-bold text-slate-700 mr-2">ایمیل</label>
+              <input
+                id="footer-email"
+                name="email"
+                type="email"
+                dir="ltr"
+                [(ngModel)]="model.email"
+                maxlength="200"
+                placeholder="info@example.com"
+                class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-slate-700 font-bold text-left focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+              />
+            </div>
+
+            <div class="space-y-2">
+              <label for="footer-landline" class="text-sm font-bold text-slate-700 mr-2">تلفن ثابت</label>
+              <input
+                id="footer-landline"
+                name="landline"
+                type="tel"
+                dir="ltr"
+                [(ngModel)]="model.landline"
+                maxlength="50"
+                placeholder="021-88888888"
+                class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-slate-700 font-bold text-left focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+              />
+              <p class="text-xs font-medium text-slate-400 mr-2">فقط ارقام، فاصله، خط تیره، پرانتز و علامت + مجاز است.</p>
+            </div>
+
+            <div class="space-y-2">
+              <label for="footer-mobile" class="text-sm font-bold text-slate-700 mr-2">تلفن همراه</label>
+              <input
+                id="footer-mobile"
+                name="mobile"
+                type="tel"
+                dir="ltr"
+                [(ngModel)]="model.mobile"
+                maxlength="50"
+                placeholder="09120000000"
+                class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-slate-700 font-bold text-left focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+              />
+            </div>
+
+            <div class="space-y-2 md:col-span-2">
+              <label for="footer-copyright" class="text-sm font-bold text-slate-700 mr-2">متن کپی‌رایت</label>
+              <input
+                id="footer-copyright"
+                name="copyright"
+                type="text"
+                [(ngModel)]="model.copyright"
+                maxlength="500"
+                placeholder="کلیه حقوق این وب‌سایت محفوظ است."
+                class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-slate-700 font-bold focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+              />
+            </div>
+
+            <div class="space-y-2 md:col-span-2">
+              <label for="footer-description" class="text-sm font-bold text-slate-700 mr-2">توضیح کوتاه</label>
+              <textarea
+                id="footer-description"
+                name="description"
+                rows="3"
+                [(ngModel)]="model.description"
+                maxlength="1000"
+                placeholder="توضیح کوتاهی درباره مطب یا خدمات..."
+                class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-slate-700 font-medium leading-8 resize-y focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+              ></textarea>
+            </div>
+
+            <div class="space-y-2 md:col-span-2">
+              <span class="text-sm font-bold text-slate-700 mr-2 block">وضعیت انتشار</span>
+              <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" [(ngModel)]="model.isPublished" name="isPublished" class="sr-only peer" />
+                  <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full rtl:peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                  <span class="mr-3 text-sm font-bold text-slate-600">{{ model.isPublished ? 'منتشر شده (نمایش در سایت)' : 'پیش‌نویس (عدم نمایش در سایت)' }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-6 border-t border-slate-50 flex flex-wrap items-center justify-end gap-4">
+            <button
+              *ngIf="footer()"
+              type="button"
+              (click)="fillMainFromFooter()"
+              class="px-8 py-4 rounded-2xl text-sm font-bold text-slate-500 hover:bg-slate-50 transition-all active:scale-95"
+            >
+              بازنشانی به مقادیر ذخیره‌شده
+            </button>
+            <button
+              type="submit"
+              [disabled]="isSaving()"
+              class="px-10 sm:px-12 py-4 bg-emerald-900 text-white rounded-2xl font-bold shadow-xl shadow-emerald-900/20 hover:bg-emerald-800 transition-all active:scale-95 disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed"
+            >
+              <span class="flex items-center gap-3">
+                <i class="fas" [class.fa-save]="!isSaving()" [class.fa-circle-notch]="isSaving()" [class.fa-spin]="isSaving()" aria-hidden="true"></i>
+                {{ isSaving() ? 'در حال ذخیره...' : footer() ? 'ذخیره تغییرات' : 'ایجاد فوتر' }}
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ Children tabs need an existing footer ============ -->
+    <div
+      *ngIf="activeTab() !== 'main' && !footer()"
+      class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm px-8 py-16 text-center space-y-4"
+    >
+      <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 mx-auto">
+        <i class="fas fa-circle-info text-2xl" aria-hidden="true"></i>
+      </div>
+      <p class="text-sm font-bold text-slate-500">ابتدا از تب «اطلاعات اصلی» فوتر را ایجاد کنید</p>
+      <button
+        type="button"
+        (click)="selectTab('main')"
+        class="px-6 py-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-all active:scale-95"
+      >
+        رفتن به اطلاعات اصلی
+      </button>
+    </div>
+
+    <!-- ============ Address lines tab ============ -->
+    <div *ngIf="activeTab() === 'address' && footer()" class="space-y-6">
+      <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-6 sm:p-8 space-y-5">
+        <h3 class="text-lg font-black text-slate-800">افزودن خط آدرس</h3>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input
+            type="text"
+            [(ngModel)]="newLineText"
+            name="newLineText"
+            maxlength="300"
+            (keydown.enter)="addLine()"
+            placeholder="مثلا: تهران، خیابان ولیعصر، بالاتر از میدان ونک، پلاک ۱۰"
+            aria-label="متن خط آدرس جدید"
+            class="flex-1 bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm text-slate-700 font-bold focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+          />
+          <button
+            type="button"
+            (click)="addLine()"
+            [disabled]="busyKey() !== null"
+            class="px-6 py-4 rounded-2xl bg-emerald-600 text-white text-sm font-bold shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 transition-all active:scale-95 disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-2 shrink-0"
+          >
+            <i class="fas" [class.fa-plus]="busyKey() !== 'line-add'" [class.fa-circle-notch]="busyKey() === 'line-add'" [class.fa-spin]="busyKey() === 'line-add'" aria-hidden="true"></i>
+            افزودن
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+        <div class="p-6 sm:p-8 border-b border-slate-50">
+          <h3 class="text-lg font-black text-slate-800">خطوط آدرس فعال ({{ activeLines().length }})</h3>
+        </div>
+        <div *ngIf="activeLines().length === 0" class="px-8 py-14 text-center text-slate-400 text-sm font-bold">
+          هنوز خط آدرسی ثبت نشده است
+        </div>
+        <ul *ngIf="activeLines().length > 0" class="divide-y divide-slate-50">
+          <li *ngFor="let line of activeLines()" class="p-5 sm:px-8 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="flex-1 min-w-0">
+              <div *ngIf="editingLineId() !== line.id" class="text-sm font-bold text-slate-700 leading-7 break-words">{{ line.text }}</div>
+              <div *ngIf="editingLineId() === line.id" class="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  [(ngModel)]="editingLineText"
+                  name="editLineText"
+                  maxlength="300"
+                  aria-label="ویرایش خط آدرس"
+                  (keydown.enter)="saveLine(line.id)"
+                  class="flex-1 bg-slate-50 border border-emerald-200 rounded-xl px-4 py-3 text-sm text-slate-700 font-bold focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/5"
+                />
+                <button type="button" (click)="saveLine(line.id)" [disabled]="busyKey() !== null" class="px-5 py-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50 transition-all">
+                  ذخیره
+                </button>
+                <button type="button" (click)="cancelEditLine()" class="px-5 py-3 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 transition-all">
+                  انصراف
+                </button>
+              </div>
+            </div>
+            <div *ngIf="editingLineId() !== line.id" class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                (click)="startEditLine(line.id, line.text)"
+                [attr.aria-label]="'ویرایش خط آدرس ' + line.text"
+                class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                <i class="fas fa-edit text-sm" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                (click)="removeLine(line.id, line.text)"
+                [disabled]="busyKey() !== null"
+                [attr.aria-label]="'حذف خط آدرس ' + line.text"
+                class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+              >
+                <i class="fas" [class.fa-trash-alt]="busyKey() !== 'line-del-' + line.id" [class.fa-circle-notch]="busyKey() === 'line-del-' + line.id" [class.fa-spin]="busyKey() === 'line-del-' + line.id" aria-hidden="true"></i>
+              </button>
+            </div>
+          </li>
+        </ul>
+
+        <!-- Deleted address lines -->
+        <div *ngIf="deletedLines().length > 0" class="border-t border-slate-100 bg-slate-50/60 p-6 sm:p-8 space-y-4">
+          <h4 class="text-xs font-bold text-slate-500 flex items-center gap-2">
+            <i class="fas fa-trash-can-arrow-up" aria-hidden="true"></i>
+            خطوط حذف‌شده ({{ deletedLines().length }})
+          </h4>
+          <ul class="space-y-2">
+            <li *ngFor="let line of deletedLines()" class="flex flex-col sm:flex-row sm:items-center gap-3 bg-white rounded-2xl border border-slate-100 px-5 py-3">
+              <span class="flex-1 text-xs font-bold text-slate-400 line-through break-words">{{ line.text }}</span>
+              <button
+                type="button"
+                (click)="restoreLine(line.id)"
+                [disabled]="busyKey() !== null"
+                class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 disabled:opacity-40 transition-all flex items-center gap-2"
+              >
+                <i class="fas" [class.fa-rotate-right]="busyKey() !== 'line-restore-' + line.id" [class.fa-circle-notch]="busyKey() === 'line-restore-' + line.id" [class.fa-spin]="busyKey() === 'line-restore-' + line.id" aria-hidden="true"></i>
+                بازیابی
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Services tab ============ -->
+    <div *ngIf="activeTab() === 'services' && footer()" class="space-y-6">
+      <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-6 sm:p-8 space-y-5">
+        <h3 class="text-lg font-black text-slate-800">افزودن عنوان خدمت</h3>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input
+            type="text"
+            [(ngModel)]="newServiceTitle"
+            name="newServiceTitle"
+            maxlength="150"
+            (keydown.enter)="addService()"
+            placeholder="مثلا: جراحی آب مروارید"
+            aria-label="عنوان خدمت جدید"
+            class="flex-1 bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm text-slate-700 font-bold focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+          />
+          <button
+            type="button"
+            (click)="addService()"
+            [disabled]="busyKey() !== null"
+            class="px-6 py-4 rounded-2xl bg-emerald-600 text-white text-sm font-bold shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 transition-all active:scale-95 disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-2 shrink-0"
+          >
+            <i class="fas" [class.fa-plus]="busyKey() !== 'service-add'" [class.fa-circle-notch]="busyKey() === 'service-add'" [class.fa-spin]="busyKey() === 'service-add'" aria-hidden="true"></i>
+            افزودن
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+        <div class="p-6 sm:p-8 border-b border-slate-50">
+          <h3 class="text-lg font-black text-slate-800">خدمات فعال ({{ activeServices().length }})</h3>
+        </div>
+        <div *ngIf="activeServices().length === 0" class="px-8 py-14 text-center text-slate-400 text-sm font-bold">
+          هنوز خدمتی ثبت نشده است
+        </div>
+        <ul *ngIf="activeServices().length > 0" class="divide-y divide-slate-50">
+          <li *ngFor="let service of activeServices()" class="p-5 sm:px-8 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="flex-1 min-w-0">
+              <div *ngIf="editingServiceId() !== service.id" class="text-sm font-bold text-slate-700 break-words">{{ service.title }}</div>
+              <div *ngIf="editingServiceId() === service.id" class="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  [(ngModel)]="editingServiceTitle"
+                  name="editingServiceTitle"
+                  maxlength="150"
+                  aria-label="ویرایش عنوان خدمت"
+                  (keydown.enter)="saveService(service.id)"
+                  class="flex-1 bg-slate-50 border border-emerald-200 rounded-xl px-4 py-3 text-sm text-slate-700 font-bold focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/5"
+                />
+                <button type="button" (click)="saveService(service.id)" [disabled]="busyKey() !== null" class="px-5 py-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50 transition-all">
+                  ذخیره
+                </button>
+                <button type="button" (click)="cancelEditService()" class="px-5 py-3 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 transition-all">
+                  انصراف
+                </button>
+              </div>
+            </div>
+            <div *ngIf="editingServiceId() !== service.id" class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                (click)="startEditService(service.id, service.title)"
+                [attr.aria-label]="'ویرایش خدمت ' + service.title"
+                class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                <i class="fas fa-edit text-sm" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                (click)="removeService(service.id, service.title)"
+                [disabled]="busyKey() !== null"
+                [attr.aria-label]="'حذف خدمت ' + service.title"
+                class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+              >
+                <i class="fas" [class.fa-trash-alt]="busyKey() !== 'service-del-' + service.id" [class.fa-circle-notch]="busyKey() === 'service-del-' + service.id" [class.fa-spin]="busyKey() === 'service-del-' + service.id" aria-hidden="true"></i>
+              </button>
+            </div>
+          </li>
+        </ul>
+
+        <div *ngIf="deletedServices().length > 0" class="border-t border-slate-100 bg-slate-50/60 p-6 sm:p-8 space-y-4">
+          <h4 class="text-xs font-bold text-slate-500 flex items-center gap-2">
+            <i class="fas fa-trash-can-arrow-up" aria-hidden="true"></i>
+            خدمات حذف‌شده ({{ deletedServices().length }})
+          </h4>
+          <ul class="space-y-2">
+            <li *ngFor="let service of deletedServices()" class="flex flex-col sm:flex-row sm:items-center gap-3 bg-white rounded-2xl border border-slate-100 px-5 py-3">
+              <span class="flex-1 text-xs font-bold text-slate-400 line-through break-words">{{ service.title }}</span>
+              <button
+                type="button"
+                (click)="restoreService(service.id)"
+                [disabled]="busyKey() !== null"
+                class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 disabled:opacity-40 transition-all flex items-center gap-2"
+              >
+                <i class="fas" [class.fa-rotate-right]="busyKey() !== 'service-restore-' + service.id" [class.fa-circle-notch]="busyKey() === 'service-restore-' + service.id" [class.fa-spin]="busyKey() === 'service-restore-' + service.id" aria-hidden="true"></i>
+                بازیابی
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Socials tab ============ -->
+    <div *ngIf="activeTab() === 'socials' && footer()" class="space-y-6">
+      <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-6 sm:p-8 space-y-5">
+        <h3 class="text-lg font-black text-slate-800">افزودن شبکه اجتماعی</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label for="new-social-icon" class="text-xs font-bold text-slate-600 mr-2">کلاس آیکون (Font Awesome)</label>
+            <input
+              id="new-social-icon"
+              type="text"
+              dir="ltr"
+              [(ngModel)]="newSocialIcon"
+              name="newSocialIcon"
+              maxlength="100"
+              placeholder="fa-brands fa-instagram"
+              class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm text-slate-700 font-bold text-left focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+            />
+          </div>
+          <div class="space-y-2">
+            <label for="new-social-link" class="text-xs font-bold text-slate-600 mr-2">لینک صفحه (آدرس کامل)</label>
+            <input
+              id="new-social-link"
+              type="url"
+              dir="ltr"
+              [(ngModel)]="newSocialLink"
+              name="newSocialLink"
+              maxlength="500"
+              placeholder="https://instagram.com/..."
+              class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm text-slate-700 font-bold text-left focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+            />
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button
+            type="button"
+            (click)="addSocial()"
+            [disabled]="busyKey() !== null"
+            class="px-6 py-4 rounded-2xl bg-emerald-600 text-white text-sm font-bold shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 transition-all active:scale-95 disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed flex items-center gap-2"
+          >
+            <i class="fas" [class.fa-plus]="busyKey() !== 'social-add'" [class.fa-circle-notch]="busyKey() === 'social-add'" [class.fa-spin]="busyKey() === 'social-add'" aria-hidden="true"></i>
+            افزودن شبکه اجتماعی
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+        <div class="p-6 sm:p-8 border-b border-slate-50">
+          <h3 class="text-lg font-black text-slate-800">شبکه‌های اجتماعی فعال ({{ activeSocials().length }})</h3>
+        </div>
+        <div *ngIf="activeSocials().length === 0" class="px-8 py-14 text-center text-slate-400 text-sm font-bold">
+          هنوز شبکه اجتماعی ثبت نشده است
+        </div>
+        <ul *ngIf="activeSocials().length > 0" class="divide-y divide-slate-50">
+          <li *ngFor="let social of activeSocials()" class="p-5 sm:px-8 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="flex items-center gap-4 flex-1 min-w-0">
+              <div class="w-11 h-11 shrink-0 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shadow-inner">
+                <i [class]="social.icon + ' text-lg'" aria-hidden="true"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div *ngIf="editingSocialId() !== social.id" class="space-y-1">
+                  <div class="text-sm font-bold text-slate-700" dir="ltr">{{ social.icon }}</div>
+                  <div class="text-xs font-medium text-slate-400 break-all" dir="ltr">{{ social.link }}</div>
+                </div>
+                <div *ngIf="editingSocialId() === social.id" class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    dir="ltr"
+                    [(ngModel)]="editSocialIcon"
+                    name="editSocialIcon"
+                    maxlength="100"
+                    aria-label="ویرایش کلاس آیکون"
+                    class="bg-slate-50 border border-emerald-200 rounded-xl px-4 py-3 text-xs text-slate-700 font-bold text-left focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/5"
+                  />
+                  <input
+                    type="url"
+                    dir="ltr"
+                    [(ngModel)]="editSocialLink"
+                    name="editSocialLink"
+                    maxlength="500"
+                    aria-label="ویرایش لینک شبکه اجتماعی"
+                    class="bg-slate-50 border border-emerald-200 rounded-xl px-4 py-3 text-xs text-slate-700 font-bold text-left focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/5"
+                  />
+                </div>
+              </div>
+            </div>
+            <div *ngIf="editingSocialId() !== social.id" class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                (click)="startEditSocial(social.id, social.icon, social.link)"
+                [attr.aria-label]="'ویرایش شبکه اجتماعی ' + social.icon"
+                class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                <i class="fas fa-edit text-sm" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                (click)="removeSocial(social.id, social.icon)"
+                [disabled]="busyKey() !== null"
+                [attr.aria-label]="'حذف شبکه اجتماعی ' + social.icon"
+                class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+              >
+                <i class="fas" [class.fa-trash-alt]="busyKey() !== 'social-del-' + social.id" [class.fa-circle-notch]="busyKey() === 'social-del-' + social.id" [class.fa-spin]="busyKey() === 'social-del-' + social.id" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div *ngIf="editingSocialId() === social.id" class="flex items-center gap-2 shrink-0">
+              <button type="button" (click)="saveSocial(social.id)" [disabled]="busyKey() !== null" class="px-5 py-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50 transition-all">
+                ذخیره
+              </button>
+              <button type="button" (click)="cancelEditSocial()" class="px-5 py-3 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 transition-all">
+                انصراف
+              </button>
+            </div>
+          </li>
+        </ul>
+
+        <div *ngIf="deletedSocials().length > 0" class="border-t border-slate-100 bg-slate-50/60 p-6 sm:p-8 space-y-4">
+          <h4 class="text-xs font-bold text-slate-500 flex items-center gap-2">
+            <i class="fas fa-trash-can-arrow-up" aria-hidden="true"></i>
+            شبکه‌های اجتماعی حذف‌شده ({{ deletedSocials().length }})
+          </h4>
+          <ul class="space-y-2">
+            <li *ngFor="let social of deletedSocials()" class="flex flex-col sm:flex-row sm:items-center gap-3 bg-white rounded-2xl border border-slate-100 px-5 py-3">
+              <span class="flex-1 text-xs font-bold text-slate-400 line-through break-all" dir="ltr">{{ social.icon }} — {{ social.link }}</span>
+              <button
+                type="button"
+                (click)="restoreSocial(social.id)"
+                [disabled]="busyKey() !== null"
+                class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 disabled:opacity-40 transition-all flex items-center gap-2"
+              >
+                <i class="fas" [class.fa-rotate-right]="busyKey() !== 'social-restore-' + social.id" [class.fa-circle-notch]="busyKey() === 'social-restore-' + social.id" [class.fa-spin]="busyKey() === 'social-restore-' + social.id" aria-hidden="true"></i>
+                بازیابی
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Links tab ============ -->
+    <div *ngIf="activeTab() === 'links' && footer()" class="space-y-6">
+      <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-6 sm:p-8 space-y-5">
+        <h3 class="text-lg font-black text-slate-800">افزودن لینک جدید</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label for="new-link-title" class="text-xs font-bold text-slate-600 mr-2">عنوان لینک <span class="text-red-400">*</span></label>
+            <input
+              id="new-link-title"
+              type="text"
+              [(ngModel)]="newLink.title"
+              name="newLinkTitle"
+              maxlength="150"
+              placeholder="مثلا: صفحه اصلی"
+              class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm text-slate-700 font-bold focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+            />
+          </div>
+          <div class="space-y-2">
+            <label for="new-link-url" class="text-xs font-bold text-slate-600 mr-2">آدرس لینک <span class="text-red-400">*</span></label>
+            <input
+              id="new-link-url"
+              type="text"
+              dir="ltr"
+              [(ngModel)]="newLink.url"
+              name="newLinkUrl"
+              maxlength="500"
+              placeholder="/ یا https://..."
+              class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm text-slate-700 font-bold text-left focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+            />
+          </div>
+          <div class="space-y-2">
+            <label for="new-link-group" class="text-xs font-bold text-slate-600 mr-2">گروه لینک</label>
+            <select
+              id="new-link-group"
+              [(ngModel)]="newLink.group"
+              name="newLinkGroup"
+              class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm text-slate-700 font-bold focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+            >
+              <option *ngFor="let group of linkGroups" [ngValue]="group.value">{{ group.label }}</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label for="new-link-order" class="text-xs font-bold text-slate-600 mr-2">ترتیب نمایش</label>
+              <input
+                id="new-link-order"
+                type="number"
+                [(ngModel)]="newLink.sortOrder"
+                name="newLinkOrder"
+                class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm text-slate-700 font-bold text-center focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+              />
+            </div>
+            <div class="space-y-2">
+              <span class="text-xs font-bold text-slate-600 mr-2 block">وضعیت</span>
+              <label class="flex items-center gap-3 bg-slate-50 border border-slate-100 rounded-2xl px-4 py-4 cursor-pointer">
+                <input type="checkbox" [(ngModel)]="newLink.isActive" name="newLinkActive" class="w-4 h-4 accent-emerald-600" />
+                <span class="text-xs font-bold text-slate-600">{{ newLink.isActive ? 'فعال' : 'غیرفعال' }}</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button
+            type="button"
+            (click)="addLink()"
+            [disabled]="busyKey() !== null"
+            class="px-6 py-4 rounded-2xl bg-emerald-600 text-white text-sm font-bold shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 transition-all active:scale-95 disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed flex items-center gap-2"
+          >
+            <i class="fas" [class.fa-plus]="busyKey() !== 'link-add'" [class.fa-circle-notch]="busyKey() === 'link-add'" [class.fa-spin]="busyKey() === 'link-add'" aria-hidden="true"></i>
+            افزودن لینک
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+        <div class="p-6 sm:p-8 border-b border-slate-50">
+          <h3 class="text-lg font-black text-slate-800">لینک‌های فعال ({{ activeLinks().length }})</h3>
+        </div>
+        <div *ngIf="activeLinks().length === 0" class="px-8 py-14 text-center text-slate-400 text-sm font-bold">
+          هنوز لینکی ثبت نشده است
+        </div>
+        <ul *ngIf="activeLinks().length > 0" class="divide-y divide-slate-50">
+          <li *ngFor="let link of activeLinks()" class="p-5 sm:px-8">
+            <!-- Read view -->
+            <div *ngIf="editingLinkId() !== link.id" class="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-bold text-slate-700 break-words">{{ link.title }}</span>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">{{ groupLabel(link.group) }}</span>
+                  <span [class]="link.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'" class="text-xs font-bold px-2.5 py-1 rounded-full">
+                    {{ link.isActive ? 'فعال' : 'غیرفعال' }}
+                  </span>
+                </div>
+                <div class="text-xs font-medium text-slate-400 break-all" dir="ltr">{{ link.url }}</div>
+                <div class="text-xs font-bold text-slate-400">ترتیب نمایش: {{ link.sortOrder }}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  (click)="startEditLink(link)"
+                  [attr.aria-label]="'ویرایش لینک ' + link.title"
+                  class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                >
+                  <i class="fas fa-edit text-sm" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  (click)="removeLink(link.id, link.title)"
+                  [disabled]="busyKey() !== null"
+                  [attr.aria-label]="'حذف لینک ' + link.title"
+                  class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                >
+                  <i class="fas" [class.fa-trash-alt]="busyKey() !== 'link-del-' + link.id" [class.fa-circle-notch]="busyKey() === 'link-del-' + link.id" [class.fa-spin]="busyKey() === 'link-del-' + link.id" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Edit view -->
+            <div *ngIf="editingLinkId() === link.id" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <label [for]="'edit-link-title-' + link.id" class="text-xs font-bold text-slate-600 mr-2">عنوان لینک</label>
+                  <input
+                    [id]="'edit-link-title-' + link.id"
+                    type="text"
+                    [(ngModel)]="editLink.title"
+                    name="editLinkTitle"
+                    maxlength="150"
+                    class="w-full bg-slate-50 border border-emerald-200 rounded-2xl px-5 py-4 text-sm text-slate-700 font-bold focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/5"
+                  />
+                </div>
+                <div class="space-y-2">
+                  <label [for]="'edit-link-url-' + link.id" class="text-xs font-bold text-slate-600 mr-2">آدرس لینک</label>
+                  <input
+                    [id]="'edit-link-url-' + link.id"
+                    type="text"
+                    dir="ltr"
+                    [(ngModel)]="editLink.url"
+                    name="editLinkUrl"
+                    maxlength="500"
+                    class="w-full bg-slate-50 border border-emerald-200 rounded-2xl px-5 py-4 text-sm text-slate-700 font-bold text-left focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/5"
+                  />
+                </div>
+                <div class="space-y-2">
+                  <label [for]="'edit-link-group-' + link.id" class="text-xs font-bold text-slate-600 mr-2">گروه لینک</label>
+                  <select
+                    [id]="'edit-link-group-' + link.id"
+                    [(ngModel)]="editLink.group"
+                    name="editLinkGroup"
+                    class="w-full bg-slate-50 border border-emerald-200 rounded-2xl px-5 py-4 text-sm text-slate-700 font-bold focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/5"
+                  >
+                    <option *ngFor="let group of linkGroups" [ngValue]="group.value">{{ group.label }}</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-2">
+                    <label [for]="'edit-link-order-' + link.id" class="text-xs font-bold text-slate-600 mr-2">ترتیب نمایش</label>
+                    <input
+                      [id]="'edit-link-order-' + link.id"
+                      type="number"
+                      [(ngModel)]="editLink.sortOrder"
+                      name="editLinkOrder"
+                      class="w-full bg-slate-50 border border-emerald-200 rounded-2xl px-5 py-4 text-sm text-slate-700 font-bold text-center focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/5"
+                    />
+                  </div>
+                  <div class="space-y-2">
+                    <span class="text-xs font-bold text-slate-600 mr-2 block">وضعیت</span>
+                    <label class="flex items-center gap-3 bg-slate-50 border border-emerald-200 rounded-2xl px-4 py-4 cursor-pointer">
+                      <input type="checkbox" [(ngModel)]="editLink.isActive" name="editLinkActive" class="w-4 h-4 accent-emerald-600" />
+                      <span class="text-xs font-bold text-slate-600">{{ editLink.isActive ? 'فعال' : 'غیرفعال' }}</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 justify-end">
+                <button type="button" (click)="cancelEditLink()" class="px-5 py-3 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 transition-all">
+                  انصراف
+                </button>
+                <button type="button" (click)="saveLink(link.id)" [disabled]="busyKey() !== null" class="px-6 py-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50 transition-all flex items-center gap-2">
+                  <i class="fas" [class.fa-save]="busyKey() !== 'link-edit-' + link.id" [class.fa-circle-notch]="busyKey() === 'link-edit-' + link.id" [class.fa-spin]="busyKey() === 'link-edit-' + link.id" aria-hidden="true"></i>
+                  ذخیره تغییرات
+                </button>
+              </div>
+            </div>
+          </li>
+        </ul>
+
+        <div *ngIf="deletedLinks().length > 0" class="border-t border-slate-100 bg-slate-50/60 p-6 sm:p-8 space-y-4">
+          <h4 class="text-xs font-bold text-slate-500 flex items-center gap-2">
+            <i class="fas fa-trash-can-arrow-up" aria-hidden="true"></i>
+            لینک‌های حذف‌شده ({{ deletedLinks().length }})
+          </h4>
+          <ul class="space-y-2">
+            <li *ngFor="let link of deletedLinks()" class="flex flex-col sm:flex-row sm:items-center gap-3 bg-white rounded-2xl border border-slate-100 px-5 py-3">
+              <span class="flex-1 text-xs font-bold text-slate-400 line-through break-words">{{ link.title }} — <span dir="ltr">{{ link.url }}</span></span>
+              <button
+                type="button"
+                (click)="restoreLink(link.id)"
+                [disabled]="busyKey() !== null"
+                class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 disabled:opacity-40 transition-all flex items-center gap-2"
+              >
+                <i class="fas" [class.fa-rotate-right]="busyKey() !== 'link-restore-' + link.id" [class.fa-circle-notch]="busyKey() === 'link-restore-' + link.id" [class.fa-spin]="busyKey() === 'link-restore-' + link.id" aria-hidden="true"></i>
+                بازیابی
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

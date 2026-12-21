@@ -1,0 +1,293 @@
+<div class="max-w-6xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">
+
+  <!-- Header Section -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+    <div>
+      <div class="flex items-center gap-4 mb-3">
+        <div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center shadow-inner">
+          <i class="fas fa-photo-film text-emerald-600 text-xl" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">گالری تصاویر</h2>
+      </div>
+      <p class="text-slate-500 font-medium italic mr-16">
+        تصاویر بخش گالری صفحه اصلی را اضافه، ویرایش یا حذف کنید
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        (click)="toggleDeleted()"
+        [class]="showDeleted() ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 border border-slate-200'"
+        class="px-5 py-3.5 rounded-2xl text-sm font-bold shadow-sm hover:opacity-90 transition-all active:scale-95 flex items-center gap-2"
+      >
+        <i class="fas" [class.fa-trash-can-arrow-up]="showDeleted()" [class.fa-trash-alt]="!showDeleted()" aria-hidden="true"></i>
+        {{ showDeleted() ? 'بازگشت به لیست' : 'سطل بازیافت' }}
+      </button>
+
+      <button
+        type="button"
+        (click)="startCreate()"
+        *ngIf="!showForm() && !showDeleted()"
+        class="bg-emerald-600 text-white px-6 py-3.5 rounded-2xl text-sm font-bold shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 transition-all active:scale-95 flex items-center gap-2"
+      >
+        <i class="fas fa-plus" aria-hidden="true"></i>
+        افزودن تصویر جدید
+      </button>
+    </div>
+  </div>
+
+  <!-- Form Section (Create/Edit) -->
+  <div *ngIf="showForm()" class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden mb-10 animate-in zoom-in-95 duration-300">
+    <div class="p-6 sm:p-10">
+      <div class="flex items-center justify-between mb-8">
+        <h3 class="text-xl font-black text-slate-800">
+          {{ editingId() ? 'ویرایش تصویر گالری' : 'افزودن تصویر جدید' }}
+        </h3>
+        <button
+          type="button"
+          (click)="reset()"
+          aria-label="بستن فرم تصویر گالری"
+          class="text-slate-400 hover:text-slate-600 transition-colors rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        >
+          <i class="fas fa-times text-xl" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form (ngSubmit)="save()" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-2">
+            <label for="gallery-title" class="text-sm font-bold text-slate-700 mr-2">عنوان تصویر</label>
+            <input
+              id="gallery-title"
+              type="text"
+              [(ngModel)]="model.title"
+              name="title"
+              maxlength="150"
+              class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-slate-700 font-bold focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+              placeholder="مثلا: اتاق معاینه"
+            />
+          </div>
+          <div class="space-y-2">
+            <span class="text-sm font-bold text-slate-700 mr-2">وضعیت نمایش</span>
+            <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" [(ngModel)]="model.isActive" name="isActive" class="sr-only peer" />
+                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full rtl:peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                <span class="mr-3 text-sm font-bold text-slate-600">{{ model.isActive ? 'فعال' : 'غیرفعال' }}</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <label for="gallery-image" class="text-sm font-bold text-slate-700 mr-2">
+            {{ editingId() ? 'تغییر تصویر (اختیاری)' : 'فایل تصویر' }}
+          </label>
+
+          <div class="flex flex-col sm:flex-row gap-5 items-stretch">
+            <div
+              class="w-full sm:w-64 shrink-0 rounded-2xl overflow-hidden border border-slate-100 bg-slate-50 aspect-video flex items-center justify-center"
+            >
+              @if (photoPreview() || existingImageUrl()) {
+                <img
+                  [src]="photoPreview() || existingImageUrl()"
+                  alt="پیش‌نمایش تصویر گالری"
+                  class="w-full h-full object-cover"
+                />
+              } @else {
+                <div class="text-slate-300 flex flex-col items-center gap-2">
+                  <i class="fas fa-image text-3xl" aria-hidden="true"></i>
+                  <span class="text-xs font-bold">پیش‌نمایش تصویر</span>
+                </div>
+              }
+            </div>
+
+            <div class="flex-1 space-y-3">
+              <input
+                #fileInput
+                id="gallery-image"
+                type="file"
+                accept="image/jpeg,image/png,image/gif,image/webp"
+                (change)="onFileChange($event)"
+                class="block w-full text-xs font-bold text-slate-500 file:mr-4 file:py-3 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 file:cursor-pointer bg-slate-50 border border-slate-100 rounded-2xl p-2"
+              />
+              <p class="text-xs font-medium text-slate-400 leading-6">
+                فرمت‌های مجاز: JPG، PNG، GIF و WEBP — حداکثر حجم ۵ مگابایت.
+              </p>
+              <button
+                *ngIf="selectedFile()"
+                type="button"
+                (click)="clearSelection(fileInput)"
+                class="text-xs font-bold text-red-500 hover:text-red-600 transition-colors"
+              >
+                <i class="fas fa-times ml-1" aria-hidden="true"></i>
+                حذف فایل انتخاب‌شده
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-6 border-t border-slate-50 flex items-center justify-end gap-4">
+          <button
+            type="button"
+            (click)="reset()"
+            class="px-8 py-4 rounded-2xl text-sm font-bold text-slate-500 hover:bg-slate-50 transition-all active:scale-95"
+          >
+            انصراف
+          </button>
+          <button
+            type="submit"
+            [disabled]="isSubmitting()"
+            class="px-10 sm:px-12 py-4 bg-emerald-900 text-white rounded-2xl font-bold shadow-xl shadow-emerald-900/20 hover:bg-emerald-800 transition-all active:scale-95 disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed"
+          >
+            <span class="flex items-center gap-3">
+              <i class="fas" [class.fa-save]="!isSubmitting()" [class.fa-circle-notch]="isSubmitting()" [class.fa-spin]="isSubmitting()" aria-hidden="true"></i>
+              {{ isSubmitting() ? 'در حال ذخیره...' : editingId() ? 'ذخیره تغییرات' : 'افزودن به گالری' }}
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- List Section -->
+  <div *ngIf="!showForm()" class="space-y-6">
+
+    <div *ngIf="showDeleted()" class="bg-amber-50 border border-amber-100 rounded-3xl px-6 py-4 text-xs font-bold text-amber-700 leading-6">
+      <i class="fas fa-circle-info ml-1" aria-hidden="true"></i>
+      در این بخش تصاویر حذف‌شده نمایش داده می‌شوند؛ با زدن دکمه «بازیابی» هر تصویر دوباره در گالری نمایش داده می‌شود.
+    </div>
+
+    <div class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm">
+      <div class="relative w-full">
+        <i class="fas fa-search absolute right-5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
+        <input
+          type="search"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event); search()"
+          placeholder="جستجو در بین تصاویر گالری..."
+          aria-label="جستجو در بین تصاویر گالری"
+          class="w-full bg-slate-50 border-none rounded-2xl pr-12 py-3.5 text-sm font-medium focus:ring-2 focus:ring-emerald-500/10 transition-all outline-none"
+        />
+      </div>
+    </div>
+
+    <div [attr.aria-busy]="isLoading()">
+      <div *ngIf="isLoading()" class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm px-8 py-16 text-center text-slate-400">
+        <i class="fas fa-circle-notch fa-spin text-xl mb-3 block" aria-hidden="true"></i>
+        <span class="text-xs font-bold">در حال دریافت تصاویر...</span>
+      </div>
+
+      <div
+        *ngIf="!isLoading() && paginatedItems().length > 0"
+        class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
+      >
+        <article
+          *ngFor="let item of paginatedItems()"
+          class="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden flex flex-col"
+        >
+          <div class="relative aspect-video bg-slate-100 overflow-hidden">
+            <img
+              [src]="previewUrl(item)"
+              [alt]="item.title"
+              loading="lazy"
+              class="w-full h-full object-cover"
+            />
+            <span
+              [class]="item.isActive !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'"
+              class="absolute top-4 right-4 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm"
+            >
+              {{ item.isActive !== false ? 'فعال' : 'غیرفعال' }}
+            </span>
+          </div>
+
+          <div class="p-5 flex items-center justify-between gap-3">
+            <h3 class="text-sm font-bold text-slate-800 truncate">{{ item.title }}</h3>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                *ngIf="!showDeleted()"
+                type="button"
+                (click)="edit(item)"
+                [attr.aria-label]="'ویرایش تصویر ' + item.title"
+                class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                <i class="fas fa-edit text-sm" aria-hidden="true"></i>
+              </button>
+
+              <button
+                *ngIf="!showDeleted()"
+                type="button"
+                (click)="remove(item)"
+                [disabled]="deletingId() === item.id"
+                [attr.aria-label]="'حذف تصویر ' + item.title"
+                class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+              >
+                <i class="fas" [class.fa-trash-alt]="deletingId() !== item.id" [class.fa-circle-notch]="deletingId() === item.id" [class.fa-spin]="deletingId() === item.id" aria-hidden="true"></i>
+              </button>
+
+              <button
+                *ngIf="showDeleted()"
+                type="button"
+                (click)="restore(item)"
+                [disabled]="restoringId() === item.id"
+                [attr.aria-label]="'بازیابی تصویر ' + item.title"
+                class="px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 disabled:opacity-40 transition-all flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                <i class="fas" [class.fa-rotate-right]="restoringId() !== item.id" [class.fa-circle-notch]="restoringId() === item.id" [class.fa-spin]="restoringId() === item.id" aria-hidden="true"></i>
+                بازیابی
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div *ngIf="!isLoading() && paginatedItems().length === 0" class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm px-8 py-20 text-center">
+        <div class="flex flex-col items-center gap-4">
+          <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-200">
+            <i class="fas fa-photo-film text-3xl" aria-hidden="true"></i>
+          </div>
+          <p class="text-slate-400 font-bold text-sm">
+            {{ showDeleted() ? 'تصویر حذف‌شده‌ای وجود ندارد' : 'تصویری برای نمایش یافت نشد' }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div
+      *ngIf="!isLoading() && filteredItems().length > 0"
+      class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4"
+    >
+      <span class="text-xs font-bold text-slate-400">
+        نمایش {{ rangeStart() }} تا {{ rangeEnd() }} از {{ filteredItems().length }} تصویر
+      </span>
+
+      <div class="flex items-center gap-2" *ngIf="totalPages() > 1">
+        <button
+          type="button"
+          (click)="prevPage()"
+          [disabled]="currentPage() === 1"
+          aria-label="صفحه قبل"
+          class="w-11 h-11 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:border-emerald-100 disabled:opacity-30 transition-all"
+        >
+          <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </button>
+        <span class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shadow-lg shadow-emerald-600/20">
+          {{ currentPage() }}
+        </span>
+        <span class="text-xs font-bold text-slate-400">از {{ totalPages() }}</span>
+        <button
+          type="button"
+          (click)="nextPage()"
+          [disabled]="currentPage() === totalPages()"
+          aria-label="صفحه بعد"
+          class="w-11 h-11 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:border-emerald-100 disabled:opacity-30 transition-all"
+        >
+          <i class="fas fa-chevron-left" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

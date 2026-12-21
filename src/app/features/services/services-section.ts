@@ -33,6 +33,11 @@ export class ServicesSectionComponent {
 
   constructor() {
     this.load();
+    this.destroyRef.onDestroy(() => {
+      if (this.selectedService()) {
+        unlockBodyScroll();
+      }
+    });
   }
 
   protected load(): void {

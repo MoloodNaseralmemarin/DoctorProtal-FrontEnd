@@ -1,0 +1,413 @@
+<div class="max-w-6xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">
+
+  <!-- Header Section -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+    <div>
+      <div class="flex items-center gap-4 mb-3">
+        <div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center shadow-inner">
+          <i class="fas fa-users-gear text-emerald-600 text-xl" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">مدیریت کاربران</h2>
+      </div>
+      <p class="text-slate-500 font-medium italic mr-16">
+        حساب‌های کاربری پنل مدیریت، نقش‌ها و وضعیت دسترسی را مدیریت کنید
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        (click)="toggleDeleted()"
+        [class]="showDeleted() ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 border border-slate-200'"
+        class="px-5 py-3.5 rounded-2xl text-sm font-bold shadow-sm hover:opacity-90 transition-all active:scale-95 flex items-center gap-2"
+      >
+        <i class="fas" [class.fa-trash-can-arrow-up]="showDeleted()" [class.fa-trash-alt]="!showDeleted()" aria-hidden="true"></i>
+        {{ showDeleted() ? 'بازگشت به لیست' : 'سطل بازیافت' }}
+      </button>
+
+      <button
+        type="button"
+        (click)="startCreate()"
+        *ngIf="!showForm() && !showDeleted()"
+        class="bg-emerald-600 text-white px-6 py-3.5 rounded-2xl text-sm font-bold shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 transition-all active:scale-95 flex items-center gap-2"
+      >
+        <i class="fas fa-user-plus" aria-hidden="true"></i>
+        افزودن کاربر جدید
+      </button>
+    </div>
+  </div>
+
+  <!-- Form Section (Create/Edit) -->
+  <div
+    *ngIf="showForm()"
+    class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden mb-10 animate-in zoom-in-95 duration-300"
+  >
+    <div class="p-6 sm:p-10">
+      <div class="flex items-center justify-between mb-8">
+        <div>
+          <h3 class="text-xl font-black text-slate-800">
+            {{ editingId() ? 'ویرایش کاربر' : 'ایجاد کاربر جدید' }}
+          </h3>
+          <p class="text-xs font-medium text-slate-400 mt-1">
+            {{ editingId() ? 'نام کاربری قابل تغییر نیست؛ در صورت نیاز می‌توانید رمز عبور جدید تعیین کنید' : 'نام کاربری و رمز عبور را برای ورود کاربر به پنل تعیین کنید' }}
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="reset()"
+          aria-label="بستن فرم کاربر"
+          class="w-11 h-11 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 flex items-center justify-center shrink-0"
+        >
+          <i class="fas fa-times text-xl" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form (ngSubmit)="save()" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-2">
+            <label for="user-fullname" class="text-sm font-bold text-slate-700 mr-2">نام و نام خانوادگی <span class="text-red-400">*</span></label>
+            <input
+              id="user-fullname"
+              name="fullName"
+              type="text"
+              [(ngModel)]="model.fullName"
+              maxlength="150"
+              autocomplete="off"
+              placeholder="مثلا: دکتر رکسانا حق پرست"
+              class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-slate-700 font-bold focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label for="user-username" class="text-sm font-bold text-slate-700 mr-2">نام کاربری <span class="text-red-400">*</span></label>
+            <input
+              id="user-username"
+              name="userName"
+              type="text"
+              dir="ltr"
+              [(ngModel)]="model.userName"
+              maxlength="100"
+              autocomplete="off"
+              [disabled]="!!editingId()"
+              placeholder="dr.haghparast"
+              class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-slate-700 font-bold text-left focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            />
+            <p class="text-xs font-medium text-slate-400 mr-2">حروف انگلیسی، عدد، نقطه، خط تیره و زیرخط — حداقل ۳ کاراکتر.</p>
+          </div>
+
+          <div class="space-y-2">
+            <label for="user-password" class="text-sm font-bold text-slate-700 mr-2">
+              {{ editingId() ? 'رمز عبور جدید (اختیاری)' : 'رمز عبور' }} <span class="text-red-400" *ngIf="!editingId()">*</span>
+            </label>
+            <input
+              id="user-password"
+              name="password"
+              type="password"
+              dir="ltr"
+              [(ngModel)]="model.password"
+              maxlength="100"
+              autocomplete="new-password"
+              [placeholder]="editingId() ? 'در صورت عدم تغییر خالی بگذارید' : 'حداقل ۸ کاراکتر'"
+              class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-slate-700 font-bold text-left focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+            />
+            <p class="text-xs font-medium text-slate-400 mr-2">رمز عبور حداقل ۸ کاراکتر باشد و هرگز به کاربر نمایش داده نمی‌شود.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label for="user-role" class="text-sm font-bold text-slate-700 mr-2">نقش کاربر</label>
+              <select
+                id="user-role"
+                name="role"
+                [(ngModel)]="model.role"
+                class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-4 py-4 text-slate-700 font-bold focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all"
+              >
+                <option *ngFor="let role of roles" [ngValue]="role.value">{{ role.label }}</option>
+              </select>
+            </div>
+            <div class="space-y-2">
+              <span class="text-sm font-bold text-slate-700 mr-2 block">وضعیت حساب</span>
+              <label class="flex items-center gap-3 bg-slate-50 border border-slate-100 rounded-2xl px-4 py-4 cursor-pointer">
+                <input type="checkbox" name="isActive" [(ngModel)]="model.isActive" class="w-4 h-4 accent-emerald-600" />
+                <span class="text-xs font-bold text-slate-600">{{ model.isActive ? 'فعال' : 'غیرفعال' }}</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-100 rounded-2xl px-5 py-4 text-xs font-bold text-amber-700 leading-6">
+          <i class="fas fa-circle-info ml-1" aria-hidden="true"></i>
+          نقش «مدیر کامل» به همه بخش‌های مدیریتی دسترسی دارد؛ کاربر «فقط مشاهده» فقط می‌تواند اطلاعات را ببیند.
+        </div>
+
+        <div class="pt-6 border-t border-slate-50 flex items-center justify-end gap-4">
+          <button
+            type="button"
+            (click)="reset()"
+            class="px-8 py-4 rounded-2xl text-sm font-bold text-slate-500 hover:bg-slate-50 transition-all active:scale-95"
+          >
+            انصراف
+          </button>
+          <button
+            type="submit"
+            [disabled]="isSubmitting()"
+            class="px-10 sm:px-12 py-4 bg-emerald-900 text-white rounded-2xl font-bold shadow-xl shadow-emerald-900/20 hover:bg-emerald-800 transition-all active:scale-95 disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed"
+          >
+            <span class="flex items-center gap-3">
+              <i class="fas" [class.fa-save]="!isSubmitting()" [class.fa-circle-notch]="isSubmitting()" [class.fa-spin]="isSubmitting()" aria-hidden="true"></i>
+              {{ isSubmitting() ? 'در حال ذخیره...' : editingId() ? 'ذخیره تغییرات' : 'ایجاد کاربر' }}
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- List Section -->
+  <div *ngIf="!showForm()" class="space-y-6">
+
+    <div *ngIf="showDeleted()" class="bg-amber-50 border border-amber-100 rounded-3xl px-6 py-4 text-xs font-bold text-amber-700 leading-6">
+      <i class="fas fa-circle-info ml-1" aria-hidden="true"></i>
+      کاربران حذف‌شده در این بخش نمایش داده می‌شوند؛ با زدن دکمه «بازیابی» حساب کاربر دوباره فعال می‌شود.
+    </div>
+
+    <!-- Search -->
+    <div class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1 w-full">
+          <i class="fas fa-search absolute right-5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
+          <input
+            type="search"
+            [ngModel]="searchTerm()"
+            (ngModelChange)="searchTerm.set($event)"
+            (keydown.enter)="applySearch()"
+            placeholder="جستجو بر اساس نام یا نام کاربری..."
+            aria-label="جستجو در کاربران"
+            class="w-full bg-slate-50 border-none rounded-2xl pr-12 pl-4 py-3.5 text-sm font-medium focus:ring-2 focus:ring-emerald-500/10 transition-all outline-none"
+          />
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            (click)="applySearch()"
+            class="px-6 py-3.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-all active:scale-95 flex items-center gap-2"
+          >
+            <i class="fas fa-search" aria-hidden="true"></i>
+            جستجو
+          </button>
+          <button
+            *ngIf="searchTerm()"
+            type="button"
+            (click)="clearSearch()"
+            class="px-4 py-3.5 rounded-2xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 transition-all active:scale-95"
+          >
+            پاک کردن
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div [attr.aria-busy]="isLoading()">
+      <div *ngIf="isLoading()" class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm px-8 py-16 text-center text-slate-400">
+        <i class="fas fa-circle-notch fa-spin text-xl mb-3 block" aria-hidden="true"></i>
+        <span class="text-xs font-bold">در حال دریافت کاربران...</span>
+      </div>
+
+      <!-- Desktop table -->
+      <div *ngIf="!isLoading() && items().length > 0" class="hidden md:block bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[760px] text-right">
+            <caption class="sr-only">فهرست کاربران پنل مدیریت</caption>
+            <thead>
+              <tr class="bg-slate-50/70 text-xs font-bold text-slate-500">
+                <th scope="col" class="px-6 py-4 font-bold">کاربر</th>
+                <th scope="col" class="px-6 py-4 font-bold">نام کاربری</th>
+                <th scope="col" class="px-6 py-4 font-bold">نقش</th>
+                <th scope="col" class="px-6 py-4 font-bold">وضعیت</th>
+                <th scope="col" class="px-6 py-4 font-bold">تاریخ ایجاد</th>
+                <th scope="col" class="px-6 py-4 font-bold text-left">عملیات</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-50">
+              <tr *ngFor="let user of items()" class="hover:bg-slate-50/50 transition-colors">
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center">
+                      {{ (user.fullName || user.userName).charAt(0) }}
+                    </div>
+                    <span class="text-sm font-bold text-slate-800">{{ user.fullName }}</span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-xs font-bold text-slate-500" dir="ltr">{{ user.userName }}</td>
+                <td class="px-6 py-4">
+                  <span
+                    [class]="user.role === 'Admin' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'"
+                    class="text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap"
+                  >
+                    {{ roleLabel(user.role) }}
+                  </span>
+                </td>
+                <td class="px-6 py-4">
+                  <span
+                    [class]="user.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'"
+                    class="text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap"
+                  >
+                    {{ user.isActive ? 'فعال' : 'غیرفعال' }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-xs font-bold text-slate-400 whitespace-nowrap">
+                  {{ user.createdAt ? (user.createdAt | date: 'yyyy/MM/dd') : '—' }}
+                </td>
+                <td class="px-6 py-4">
+                  <div class="flex items-center justify-end gap-2">
+                    <ng-container *ngIf="!showDeleted()">
+                      <button
+                        type="button"
+                        (click)="startEdit(user)"
+                        [attr.aria-label]="'ویرایش کاربر ' + user.fullName"
+                        class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      >
+                        <i class="fas fa-edit text-sm" aria-hidden="true"></i>
+                      </button>
+                      <button
+                        type="button"
+                        (click)="remove(user)"
+                        [disabled]="busyAction() !== null"
+                        [attr.aria-label]="'حذف کاربر ' + user.fullName"
+                        class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                      >
+                        <i class="fas" [class.fa-trash-alt]="busyAction() !== 'del-' + user.id" [class.fa-circle-notch]="busyAction() === 'del-' + user.id" [class.fa-spin]="busyAction() === 'del-' + user.id" aria-hidden="true"></i>
+                      </button>
+                    </ng-container>
+                    <button
+                      *ngIf="showDeleted()"
+                      type="button"
+                      (click)="restore(user)"
+                      [disabled]="busyAction() !== null"
+                      class="px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 disabled:opacity-40 transition-all flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                    >
+                      <i class="fas" [class.fa-rotate-right]="busyAction() !== 'restore-' + user.id" [class.fa-circle-notch]="busyAction() === 'restore-' + user.id" [class.fa-spin]="busyAction() === 'restore-' + user.id" aria-hidden="true"></i>
+                      بازیابی
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mobile cards -->
+      <div *ngIf="!isLoading() && items().length > 0" class="md:hidden space-y-4">
+        <article *ngFor="let user of items()" class="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center">
+              {{ (user.fullName || user.userName).charAt(0) }}
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="text-sm font-bold text-slate-800 break-words">{{ user.fullName }}</h3>
+              <p class="text-xs font-bold text-slate-400 mt-1 break-all" dir="ltr">{{ user.userName }}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span
+              [class]="user.role === 'Admin' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'"
+              class="text-xs font-bold px-3 py-1.5 rounded-full"
+            >
+              {{ roleLabel(user.role) }}
+            </span>
+            <span
+              [class]="user.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'"
+              class="text-xs font-bold px-3 py-1.5 rounded-full"
+            >
+              {{ user.isActive ? 'فعال' : 'غیرفعال' }}
+            </span>
+            <span *ngIf="user.createdAt" class="text-xs font-bold text-slate-400">
+              {{ user.createdAt | date: 'yyyy/MM/dd' }}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 pt-3 border-t border-slate-50">
+            <ng-container *ngIf="!showDeleted()">
+              <button
+                type="button"
+                (click)="startEdit(user)"
+                class="flex-1 px-4 py-3 rounded-xl bg-slate-50 text-slate-600 text-xs font-bold hover:bg-emerald-50 hover:text-emerald-700 transition-all flex items-center justify-center gap-2"
+              >
+                <i class="fas fa-edit" aria-hidden="true"></i>
+                ویرایش
+              </button>
+              <button
+                type="button"
+                (click)="remove(user)"
+                [disabled]="busyAction() !== null"
+                class="flex-1 px-4 py-3 rounded-xl bg-slate-50 text-red-500 text-xs font-bold hover:bg-red-50 disabled:opacity-40 transition-all flex items-center justify-center gap-2"
+              >
+                <i class="fas" [class.fa-trash-alt]="busyAction() !== 'del-' + user.id" [class.fa-circle-notch]="busyAction() === 'del-' + user.id" [class.fa-spin]="busyAction() === 'del-' + user.id" aria-hidden="true"></i>
+                حذف
+              </button>
+            </ng-container>
+            <button
+              *ngIf="showDeleted()"
+              type="button"
+              (click)="restore(user)"
+              [disabled]="busyAction() !== null"
+              class="flex-1 px-4 py-3 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 disabled:opacity-40 transition-all flex items-center justify-center gap-2"
+            >
+              <i class="fas" [class.fa-rotate-right]="busyAction() !== 'restore-' + user.id" [class.fa-circle-notch]="busyAction() === 'restore-' + user.id" [class.fa-spin]="busyAction() === 'restore-' + user.id" aria-hidden="true"></i>
+              بازیابی
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <div *ngIf="!isLoading() && items().length === 0" class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm px-8 py-20 text-center">
+        <div class="flex flex-col items-center gap-4">
+          <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-200">
+            <i class="fas fa-users text-3xl" aria-hidden="true"></i>
+          </div>
+          <p class="text-slate-400 font-bold text-sm">
+            {{ showDeleted() ? 'کاربر حذف‌شده‌ای وجود ندارد' : searchTerm() ? 'کاربری با این مشخصات یافت نشد' : 'هنوز کاربری ثبت نشده است' }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div
+      *ngIf="!isLoading() && totalCount() > 0"
+      class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4"
+    >
+      <span class="text-xs font-bold text-slate-400">
+        نمایش {{ rangeStart() }} تا {{ rangeEnd() }} از {{ totalCount() }} کاربر
+      </span>
+
+      <div class="flex items-center gap-2" *ngIf="totalPages() > 1">
+        <button
+          type="button"
+          (click)="prevPage()"
+          [disabled]="currentPage() === 1"
+          aria-label="صفحه قبل"
+          class="w-11 h-11 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:border-emerald-100 disabled:opacity-30 transition-all"
+        >
+          <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </button>
+        <span class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shadow-lg shadow-emerald-600/20">
+          {{ currentPage() }}
+        </span>
+        <span class="text-xs font-bold text-slate-400">از {{ totalPages() }}</span>
+        <button
+          type="button"
+          (click)="nextPage()"
+          [disabled]="currentPage() === totalPages()"
+          aria-label="صفحه بعد"
+          class="w-11 h-11 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:border-emerald-100 disabled:opacity-30 transition-all"
+        >
+          <i class="fas fa-chevron-left" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

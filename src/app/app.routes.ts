@@ -9,17 +9,27 @@ import { authGuard } from './core/auth/auth.guard';
 export const routes: Routes = [
   {
     path: '',
+    data: { robots: 'index, follow' },
     loadComponent: () =>
       import('./layout/public-layout/public-layout').then((m) => m.PublicLayout),
     children: [
       {
         path: '',
         title: 'دکتر رکسانا حق پرست | جراح چشم و فوق تخصص شبکیه',
+        data: {
+          description:
+            'وب سایت رسمی دکتر رکسانا حق پرست، جراح و متخصص چشم و فوق تخصص بیماری‌های شبکیه، معرفی خدمات، مقالات آموزشی و اطلاعات تماس.',
+        },
         loadComponent: () => import('./features/home/home').then((m) => m.HomeComponent),
       },
       {
         path: 'eye-care-tip/:id',
         title: 'نکات مراقبت از چشم',
+        data: {
+          description:
+            'نکات و توصیه‌های کاربردی دکتر رکسانا حق پرست برای مراقبت از چشم و حفظ سلامت بینایی.',
+          type: 'article',
+        },
         loadComponent: () =>
           import('./features/eye-care-tip/eye-care-tip-detail/eye-care-tip-detail').then(
             (m) => m.EyeCareTipDetailComponent,
@@ -28,6 +38,11 @@ export const routes: Routes = [
       {
         path: 'blog/:id',
         title: 'مقالات چشم‌پزشکی',
+        data: {
+          description:
+            'مقالات و مطالب آموزشی چشم‌پزشکی از دکتر رکسانا حق پرست، جراح و متخصص چشم و فوق تخصص شبکیه.',
+          type: 'article',
+        },
         loadComponent: () =>
           import('./features/blog/blog-detail/blog-detail').then((m) => m.BlogDetailComponent),
       },
@@ -36,11 +51,19 @@ export const routes: Routes = [
   {
     path: 'login',
     title: 'ورود به پنل مدیریت',
+    data: {
+      robots: 'noindex, nofollow',
+      description: 'ورود مدیران به پنل مدیریت وب‌سایت دکتر رکسانا حق پرست.',
+    },
     loadComponent: () => import('./features/login/login').then((m) => m.LoginComponent),
   },
   {
     path: 'admin-panel',
     title: 'پیشخوان مدیریت',
+    data: {
+      robots: 'noindex, nofollow',
+      description: 'پنل مدیریت وب‌سایت دکتر رکسانا حق پرست.',
+    },
     canActivate: [authGuard],
     loadComponent: () =>
       import('./layout/dashboard-layout/dashboard-layout').then((m) => m.DashboardLayout),
@@ -85,6 +108,24 @@ export const routes: Routes = [
         title: 'مدیریت خدمات',
         loadComponent: () =>
           import('./features/admin/service-admin/service-admin').then((m) => m.AdminServiceComponent),
+      },
+      {
+        path: 'gallery',
+        title: 'مدیریت گالری',
+        loadComponent: () =>
+          import('./features/admin/gallery-admin/gallery-admin').then((m) => m.AdminGalleryComponent),
+      },
+      {
+        path: 'footer',
+        title: 'مدیریت فوتر',
+        loadComponent: () =>
+          import('./features/admin/footer-admin/footer-admin').then((m) => m.AdminFooterComponent),
+      },
+      {
+        path: 'users',
+        title: 'مدیریت کاربران',
+        loadComponent: () =>
+          import('./features/admin/user-admin/user-admin').then((m) => m.AdminUserComponent),
       },
       // Legacy paths kept so existing bookmarks and links keep working.
       { path: 'admin-blog', redirectTo: 'blog', pathMatch: 'full' },

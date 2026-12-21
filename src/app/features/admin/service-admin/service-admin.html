@@ -7,7 +7,7 @@
         <div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center shadow-inner">
           <i class="fas fa-stethoscope text-emerald-600 text-xl" aria-hidden="true"></i>
         </div>
-        <h2 class="text-3xl font-extrabold text-slate-800 tracking-tight">خدمات مطب</h2>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">خدمات مطب</h2>
       </div>
       <p class="text-slate-500 font-medium italic mr-16">
         خدمات قابل ارائه در صفحه اصلی را مدیریت کنید
@@ -116,13 +116,13 @@
 
     <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-right border-collapse" [attr.aria-busy]="isLoading()">
+        <table class="w-full min-w-[640px] text-right border-collapse" [attr.aria-busy]="isLoading()">
           <thead>
             <tr class="bg-slate-50/50">
-              <th class="px-8 py-5 text-xs font-black text-slate-400 uppercase tracking-widest">عنوان خدمت</th>
-              <th class="px-8 py-5 text-xs font-black text-slate-400 uppercase tracking-widest">توضیحات</th>
-              <th class="px-8 py-5 text-xs font-black text-slate-400 uppercase tracking-widest">وضعیت</th>
-              <th class="px-8 py-5 text-xs font-black text-slate-400 uppercase tracking-widest text-center">عملیات</th>
+              <th class="px-4 py-4 sm:px-8 sm:py-5 text-xs font-black text-slate-400 uppercase tracking-widest">عنوان خدمت</th>
+              <th class="px-4 py-4 sm:px-8 sm:py-5 text-xs font-black text-slate-400 uppercase tracking-widest">توضیحات</th>
+              <th class="px-4 py-4 sm:px-8 sm:py-5 text-xs font-black text-slate-400 uppercase tracking-widest">وضعیت</th>
+              <th class="px-4 py-4 sm:px-8 sm:py-5 text-xs font-black text-slate-400 uppercase tracking-widest text-center">عملیات</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-50">
@@ -133,25 +133,25 @@
               </td>
             </tr>
             <tr *ngFor="let service of filteredServices()" class="hover:bg-slate-50/50 transition-colors group">
-              <td class="px-8 py-6">
+              <td class="px-4 py-5 sm:px-8 sm:py-6">
                 <span class="text-sm font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">{{ service.title }}</span>
               </td>
-              <td class="px-8 py-6 max-w-xs">
+              <td class="px-4 py-5 sm:px-8 sm:py-6 max-w-xs">
                 <span class="text-xs text-slate-500 leading-6 block">{{ preview(service.description) }}</span>
               </td>
-              <td class="px-8 py-6">
+              <td class="px-4 py-5 sm:px-8 sm:py-6">
                 <span [class]="service.isActive !== false ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'"
-                      class="text-[10px] font-bold px-3 py-1.5 rounded-full">
+                      class="text-xs font-bold px-3 py-1.5 rounded-full">
                   {{ service.isActive !== false ? 'فعال' : 'غیرفعال' }}
                 </span>
               </td>
-              <td class="px-8 py-6">
+              <td class="px-4 py-5 sm:px-8 sm:py-6">
                 <div class="flex items-center justify-center gap-2">
                   <button
                     type="button"
                     (click)="edit(service)"
                     [attr.aria-label]="'ویرایش خدمت ' + service.title"
-                    class="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                    class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
                     <i class="fas fa-edit text-sm" aria-hidden="true"></i>
                   </button>
                   <button
@@ -159,7 +159,7 @@
                     (click)="remove(service)"
                     [disabled]="deletingId() === service.id"
                     [attr.aria-label]="'حذف خدمت ' + service.title"
-                    class="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400">
+                    class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400">
                     <i class="fas" [class.fa-trash-alt]="deletingId() !== service.id" [class.fa-circle-notch]="deletingId() === service.id" [class.fa-spin]="deletingId() === service.id" aria-hidden="true"></i>
                   </button>
                 </div>

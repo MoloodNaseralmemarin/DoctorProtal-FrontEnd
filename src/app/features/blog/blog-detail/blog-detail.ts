@@ -5,6 +5,11 @@ import { BlogService } from '../../../core/services/blog.service';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RichTextPipe } from '../../../shared/pipes/rich-text.pipe';
+import { SeoService } from '../../../core/seo/seo.service';
+import {
+  estimateReadingTimeMinutes,
+  formatPersianDate,
+} from '../../../core/utils/content-display';
 
 type ArticleState = 'loading' | 'ready' | 'error' | 'notfound';
 
@@ -22,7 +27,11 @@ export class BlogDetailComponent implements OnInit {
 
   private readonly route = inject(ActivatedRoute);
   private readonly service = inject(BlogService);
+  private readonly seo = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly formatDate = formatPersianDate;
+  protected readonly readingTime = estimateReadingTimeMinutes;
 
   ngOnInit() {
     this.load();
@@ -50,6 +59,12 @@ export class BlogDetailComponent implements OnInit {
 
           this.blog.set(blog);
           this.status.set('ready');
+          this.seo.setPage({
+            title: blog.title,
+            description: blog.description || 'مقاله آموزشی چشم‌پزشکی از دکتر رکسانا حق پرست.',
+            path: `/blog/${blog.id}`,
+            type: 'article',
+          });
         },
         error: () => {
           this.blog.set(null);

@@ -20,7 +20,7 @@
     </div>
     <div>
       <h1 class="text-lg font-extrabold text-slate-800 leading-tight">پنل مدیریت</h1>
-      <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Doctor Portal</p>
+      <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-0.5">Doctor Portal</p>
     </div>
 
     <!-- Drawer close (mobile only) -->
@@ -28,7 +28,7 @@
       type="button"
       (click)="closed.emit()"
       aria-label="بستن منوی مدیریت"
-      class="lg:hidden mr-auto p-2 rounded-xl text-slate-500 bg-slate-50 hover:bg-slate-100 transition-all active:scale-90"
+      class="lg:hidden mr-auto min-w-11 min-h-11 flex items-center justify-center p-2.5 rounded-xl text-slate-500 bg-slate-50 hover:bg-slate-100 transition-all active:scale-90"
     >
       <i class="fas fa-times" aria-hidden="true"></i>
     </button>
@@ -37,7 +37,7 @@
   <!-- Navigation Links -->
   <nav class="flex-1 px-4 space-y-1 overflow-y-auto" aria-label="منوی پنل مدیریت">
     <div class="px-3 mb-2">
-      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">منوی اصلی</span>
+      <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">منوی اصلی</span>
     </div>
 
     <a *ngFor="let item of menuItems"

@@ -23,5 +23,7 @@ export class AdminDashboardComponent {
     { path: '/admin-panel/services', label: 'مدیریت خدمات', icon: 'fas fa-stethoscope' },
     { path: '/admin-panel/banner', label: 'تغییر بنر سایت', icon: 'fas fa-images' },
     { path: '/admin-panel/doctor-profile', label: 'ویرایش پروفایل پزشک', icon: 'fas fa-user-md' },
+    { path: '/admin-panel/gallery', label: 'مدیریت گالری', icon: 'fas fa-photo-film' },
+    { path: '/admin-panel/footer', label: 'مدیریت فوتر', icon: 'fas fa-shoe-prints' },
   ];
 }

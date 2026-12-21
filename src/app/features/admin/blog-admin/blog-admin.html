@@ -7,7 +7,7 @@
         <div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center shadow-inner">
           <i class="fas fa-newspaper text-emerald-600 text-xl"></i>
         </div>
-        <h2 class="text-3xl font-extrabold text-slate-800 tracking-tight">مدیریت وبلاگ</h2>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">مدیریت وبلاگ</h2>
       </div>
       <p class="text-slate-500 font-medium italic mr-16">محتوای آموزشی و مقالات سایت را از اینجا مدیریت کنید</p>
     </div>
@@ -121,7 +121,7 @@
         />
       </div>
       <div class="flex items-center gap-2 px-4 py-2 bg-slate-50 rounded-2xl border border-slate-50 text-slate-400">
-        <span class="text-[10px] font-bold uppercase tracking-widest">نمایش:</span>
+        <span class="text-xs font-bold uppercase tracking-widest">نمایش:</span>
         <select
           [ngModel]="pageSize()"
           (ngModelChange)="pageSize.set(+$event); search()"
@@ -136,12 +136,12 @@
     <!-- Articles Table/List -->
     <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-right border-collapse" [attr.aria-busy]="isLoading()">
+        <table class="w-full min-w-[640px] text-right border-collapse" [attr.aria-busy]="isLoading()">
           <thead>
             <tr class="bg-slate-50/50">
-              <th class="px-8 py-5 text-xs font-black text-slate-400 uppercase tracking-widest">عنوان مقاله</th>
-              <th class="px-8 py-5 text-xs font-black text-slate-400 uppercase tracking-widest">وضعیت</th>
-              <th class="px-8 py-5 text-xs font-black text-slate-400 uppercase tracking-widest text-center">عملیات</th>
+              <th class="px-4 py-4 sm:px-8 sm:py-5 text-xs font-black text-slate-400 uppercase tracking-widest">عنوان مقاله</th>
+              <th class="px-4 py-4 sm:px-8 sm:py-5 text-xs font-black text-slate-400 uppercase tracking-widest">وضعیت</th>
+              <th class="px-4 py-4 sm:px-8 sm:py-5 text-xs font-black text-slate-400 uppercase tracking-widest text-center">عملیات</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-50">
@@ -152,23 +152,23 @@
               </td>
             </tr>
             <tr *ngFor="let blog of paginatedBlogs()" class="hover:bg-slate-50/50 transition-colors group">
-              <td class="px-8 py-6">
+              <td class="px-4 py-5 sm:px-8 sm:py-6">
                 <span class="text-sm font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">{{ blog.title }}</span>
               </td>
-              <td class="px-8 py-6">
+              <td class="px-4 py-5 sm:px-8 sm:py-6">
                 <span [class]="blog.isActive ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'"
-                      class="text-[10px] font-bold px-3 py-1.5 rounded-full">
+                      class="text-xs font-bold px-3 py-1.5 rounded-full">
                   {{ blog.isActive ? 'منتشر شده' : 'پیش‌نویس' }}
                 </span>
               </td>
-              <td class="px-8 py-6">
+              <td class="px-4 py-5 sm:px-8 sm:py-6">
                 <div class="flex items-center justify-center gap-2">
                   <button
                     type="button"
                     (click)="edit(blog)"
                     [disabled]="isEditLoading()"
                     [attr.aria-label]="'ویرایش مقاله ' + blog.title"
-                    class="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                    class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                   >
                     <i class="fas" [class.fa-edit]="!isEditLoading()" [class.fa-circle-notch]="isEditLoading()" [class.fa-spin]="isEditLoading()" aria-hidden="true"></i>
                   </button>
@@ -177,7 +177,7 @@
                     (click)="remove(blog)"
                     [disabled]="deletingId() === blog.id"
                     [attr.aria-label]="'حذف مقاله ' + blog.title"
-                    class="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                    class="w-11 h-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                   >
                     <i class="fas" [class.fa-trash-alt]="deletingId() !== blog.id" [class.fa-circle-notch]="deletingId() === blog.id" [class.fa-spin]="deletingId() === blog.id" aria-hidden="true"></i>
                   </button>
@@ -199,8 +199,8 @@
       </div>
 
       <!-- Pagination -->
-      <div *ngIf="totalPages() > 1" class="p-6 bg-slate-50/30 border-t border-slate-50 flex items-center justify-between">
-        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+      <div *ngIf="totalPages() > 1" class="p-4 sm:p-6 bg-slate-50/30 border-t border-slate-50 flex flex-wrap items-center justify-between gap-4">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">
           نمایش {{ rangeStart() }} تا {{ rangeEnd() }} از {{ filteredBlogs().length }} مقاله
         </span>
 
@@ -208,12 +208,12 @@
           <button
             (click)="prevPage()"
             [disabled]="currentPage() === 1"
-            class="w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:border-emerald-100 disabled:opacity-30 transition-all">
+            class="w-11 h-11 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:border-emerald-100 disabled:opacity-30 transition-all">
             <i class="fas fa-chevron-right"></i>
           </button>
 
           <div class="flex items-center gap-1">
-            <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shadow-lg shadow-emerald-600/20">
+            <span class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shadow-lg shadow-emerald-600/20">
               {{ currentPage() }}
             </span>
           </div>
@@ -221,7 +221,7 @@
           <button
             (click)="nextPage()"
             [disabled]="currentPage() === totalPages()"
-            class="w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:border-emerald-100 disabled:opacity-30 transition-all">
+            class="w-11 h-11 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:border-emerald-100 disabled:opacity-30 transition-all">
             <i class="fas fa-chevron-left"></i>
           </button>
         </div>

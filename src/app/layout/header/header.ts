@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  HostListener,
   OnDestroy,
   OnInit,
   inject,
@@ -61,6 +62,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // Never leave a locked scroll position behind if the layout is destroyed
     // while the overlay menu is open.
     unlockBodyScroll();
+  }
+
+  /** The drawer only exists below the `lg` breakpoint; close it if the viewport grows. */
+  @HostListener('window:resize')
+  protected onResize(): void {
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      this.closeMenu();
+    }
   }
 
   protected toggleMenu(): void {

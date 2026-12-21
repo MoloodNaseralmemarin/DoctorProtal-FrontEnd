@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin-panel
+Disallow: /admin-panel/
+Disallow: /login
+
+Sitemap: https://www.dr-haghparast.ir/sitemap.xml

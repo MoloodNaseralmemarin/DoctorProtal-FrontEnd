@@ -10,7 +10,7 @@
         <!-- Breadcrumbs -->
         <nav class="flex items-center justify-center gap-2 text-emerald-100 text-xs font-semibold tracking-wide mb-8">
           <a routerLink="/" class="hover:text-amber-300 transition-colors">صفحه اصلی</a>
-          <i class="fas fa-chevron-left text-[8px] text-amber-500" aria-hidden="true"></i>
+          <i class="fas fa-chevron-left text-xs text-amber-500" aria-hidden="true"></i>
           <span class="text-amber-200">جزییات راهنما</span>
         </nav>
 
@@ -18,14 +18,17 @@
           {{ tip.title }}
         </h1>
 
-        <div class="flex items-center justify-center gap-6 text-emerald-200 text-xs font-medium">
-          <div class="flex items-center gap-2">
-            <i class="fas fa-calendar-alt text-amber-400" aria-hidden="true"></i>
-            <span>به‌روزرسانی شده در خرداد ۱۴۰۳</span>
-          </div>
+        <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-emerald-200 text-xs font-medium">
+          @if (formatDate(tip.updatedAt || tip.createdAt); as updatedAt) {
+            <div class="flex items-center gap-2">
+              <i class="fas fa-calendar-alt text-amber-400" aria-hidden="true"></i>
+              <span>به‌روزرسانی شده در {{ updatedAt }}</span>
+            </div>
+            <div class="w-1.5 h-1.5 rounded-full bg-emerald-800" aria-hidden="true"></div>
+          }
           <div class="flex items-center gap-2">
             <i class="fas fa-clock text-amber-400" aria-hidden="true"></i>
-            <span>زمان مطالعه: ۵ دقیقه</span>
+            <span>زمان مطالعه: {{ readingTime(tip.bodyText, tip.description) }} دقیقه</span>
           </div>
         </div>
       </div>
@@ -61,7 +64,7 @@
           <!-- Actions -->
           <div class="mt-14 pt-10 border-t border-cream-200 flex flex-col md:flex-row items-center justify-center gap-6">
             <a routerLink="/" fragment="education" class="flex items-center gap-3 py-4 px-10 bg-emerald-800 text-cream-50 font-bold text-sm rounded-3xl hover:bg-emerald-700 hover:scale-[1.01] active:scale-95 border border-emerald-700 transition-all shadow-lg shadow-emerald-900/10 group">
-              <i class="fas fa-arrow-right text-[10px] text-amber-300 transform group-hover:translate-x-2 transition-transform duration-300" aria-hidden="true"></i>
+              <i class="fas fa-arrow-right text-xs text-amber-300 transform group-hover:translate-x-2 transition-transform duration-300" aria-hidden="true"></i>
               <span>بازگشت به صفحه اصلی</span>
             </a>
           </div>

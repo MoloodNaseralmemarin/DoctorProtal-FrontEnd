@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   HostListener,
   OnInit,
   computed,
@@ -29,6 +30,7 @@ const PAGE_SIZE = 6;
 })
 export class GalleryComponent implements OnInit {
   private readonly galleryService = inject(GalleryService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly galleryImagePath = environment.galleryImagePath;
   protected readonly resolveImage = resolveMediaUrl;
@@ -45,6 +47,11 @@ export class GalleryComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadImages();
+    this.destroyRef.onDestroy(() => {
+      if (this.selectedImage()) {
+        unlockBodyScroll();
+      }
+    });
   }
 
   protected loadImages(): void {

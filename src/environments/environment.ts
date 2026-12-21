@@ -1,5 +1,6 @@
 export const environment = {
   production: false,
+  siteUrl: 'http://localhost:4200',
   apiUrl: 'https://localhost:7028/api',
   siteBannerImagePath: '/assets/images/sitebanner/',
   doctorImagePath: '/assets/images/doctorProfile/',

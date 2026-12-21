@@ -5,6 +5,11 @@ import { EyeCareTipService } from '../../../core/services/eye-care-tip.service';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RichTextPipe } from '../../../shared/pipes/rich-text.pipe';
+import { SeoService } from '../../../core/seo/seo.service';
+import {
+  estimateReadingTimeMinutes,
+  formatPersianDate,
+} from '../../../core/utils/content-display';
 
 type ArticleState = 'loading' | 'ready' | 'error' | 'notfound';
 
@@ -22,7 +27,11 @@ export class EyeCareTipDetailComponent implements OnInit {
 
   private readonly route = inject(ActivatedRoute);
   private readonly service = inject(EyeCareTipService);
+  private readonly seo = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly formatDate = formatPersianDate;
+  protected readonly readingTime = estimateReadingTimeMinutes;
 
   ngOnInit() {
     this.load();
@@ -50,6 +59,12 @@ export class EyeCareTipDetailComponent implements OnInit {
 
           this.tip.set(tip);
           this.status.set('ready');
+          this.seo.setPage({
+            title: tip.title,
+            description: tip.description || 'نکته آموزشی مراقبت از چشم از دکتر رکسانا حق پرست.',
+            path: `/eye-care-tip/${tip.id}`,
+            type: 'article',
+          });
         },
         error: () => {
           this.tip.set(null);

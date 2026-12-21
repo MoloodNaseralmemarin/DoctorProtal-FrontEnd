@@ -33,6 +33,9 @@ export class Sidebar {
     { path: '/admin-panel/doctor-profile', label: 'پروفایل پزشک', icon: 'fas fa-user-md' },
     { path: '/admin-panel/eye-care-tips', label: 'نکات مراقبتی', icon: 'fas fa-eye' },
     { path: '/admin-panel/blog', label: 'وبلاگ', icon: 'fas fa-newspaper' },
+    { path: '/admin-panel/gallery', label: 'گالری تصاویر', icon: 'fas fa-photo-film' },
+    { path: '/admin-panel/footer', label: 'فوتر سایت', icon: 'fas fa-shoe-prints' },
+    { path: '/admin-panel/users', label: 'کاربران', icon: 'fas fa-users-gear' },
   ];
 
   protected onLogout(): void {
